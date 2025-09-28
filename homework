@@ -1,0 +1,195 @@
+MAIN CPP
+#include <iostream>
+#include <fstream>
+#include <string>
+#include "DirectoryEntry.h"
+using namespace std;
+
+const int MAX_ENTRIES = 100;
+
+class Directory {
+    DirectoryEntry entries[MAX_ENTRIES];
+    int count;
+    string filename;
+public:
+    Directory(string fname) {
+        filename = fname;
+        count = 0;
+    }
+
+    void load() {
+        ifstream file(filename.c_str());
+        if (!file) {
+            cout << "File not found, starting new directory." << endl;
+            return;
+        }
+        while (!file.eof() && count < MAX_ENTRIES) {
+            string n, o, p, a, act;
+            getline(file, n, '|');
+            getline(file, o, '|');
+            getline(file, p, '|');
+            getline(file, a, '|');
+            getline(file, act);
+            if (n != "") {
+                entries[count] = DirectoryEntry(n, o, p, a, act);
+                count++;
+            }
+        }
+        file.close();
+    }
+
+    void save() {
+        ofstream file(filename.c_str());
+        if (!file) {
+            cout << "Error writing file." << endl;
+            return;
+        }
+        for (int i = 0; i < count; i++) {
+            file << entries[i].name << "|"
+                << entries[i].owner << "|"
+                << entries[i].phone << "|"
+                << entries[i].address << "|"
+                << entries[i].activity << endl;
+        }
+        file.close();
+    }
+
+    void add(DirectoryEntry e) {
+        if (count < MAX_ENTRIES) {
+            entries[count] = e;
+            count++;
+            save();
+        }
+        else {
+            cout << "Directory full." << endl;
+        }
+    }
+
+    void listAll() {
+        if (count == 0) {
+            cout << "Directory is empty." << endl;
+            return;
+        }
+        for (int i = 0; i < count; i++) {
+            cout << "Entry #" << (i + 1) << endl;
+            entries[i].print();
+            cout << "------------------" << endl;
+        }
+    }
+
+    void searchByName(string key) {
+        bool found = false;
+        for (int i = 0; i < count; i++) {
+            if (entries[i].name.find(key) != string::npos) {
+                entries[i].print();
+                cout << "------------------" << endl;
+                found = true;
+            }
+        }
+        if (!found) cout << "Not found." << endl;
+    }
+
+    void searchByOwner(string key) {
+        bool found = false;
+        for (int i = 0; i < count; i++) {
+            if (entries[i].owner.find(key) != string::npos) {
+                entries[i].print();
+                cout << "------------------" << endl;
+                found = true;
+            }
+        }
+        if (!found) cout << "Not found." << endl;
+    }
+
+    void searchByPhone(string key) {
+        bool found = false;
+        for (int i = 0; i < count; i++) {
+            if (entries[i].phone.find(key) != string::npos) {
+                entries[i].print();
+                cout << "------------------" << endl;
+                found = true;
+            }
+        }
+        if (!found) cout << "Not found." << endl;
+    }
+
+    void searchByActivity(string key) {
+        bool found = false;
+        for (int i = 0; i < count; i++) {
+            if (entries[i].activity.find(key) != string::npos) {
+                entries[i].print();
+                cout << "------------------" << endl;
+                found = true;
+            }
+        }
+        if (!found) cout << "Not found." << endl;
+    }
+};
+
+int main() {
+    Directory dir("directory.txt");
+    dir.load();
+
+    while (true) {
+        cout << "1. Show all" << endl;
+        cout << "2. Add entry" << endl;
+        cout << "3. Search by company" << endl;
+        cout << "4. Search by owner" << endl;
+        cout << "5. Search by phone" << endl;
+        cout << "6. Search by activity" << endl;
+        cout << "0. Exit" << endl;
+        cout << "> ";
+        int choice;
+        cin >> choice;
+        cin.ignore();
+
+        if (choice == 0) break;
+        else if (choice == 1) dir.listAll();
+        else if (choice == 2) {
+            string n, o, p, a, act;
+            cout << "Company: "; getline(cin, n);
+            cout << "Owner: "; getline(cin, o);
+            cout << "Phone: "; getline(cin, p);
+            cout << "Address: "; getline(cin, a);
+            cout << "Activity: "; getline(cin, act);
+            dir.add(DirectoryEntry(n, o, p, a, act));
+        }
+        else if (choice == 3) { string s; cout << "Company: "; getline(cin, s); dir.searchByName(s); }
+        else if (choice == 4) { string s; cout << "Owner: "; getline(cin, s); dir.searchByOwner(s); }
+        else if (choice == 5) { string s; cout << "Phone: "; getline(cin, s); dir.searchByPhone(s); }
+        else if (choice == 6) { string s; cout << "Activity: "; getline(cin, s); dir.searchByActivity(s); }
+    }
+
+    return 0;
+}
+HEADER FILE
+#pragma once
+#include <iostream>
+#include <string>
+using namespace std;
+
+class DirectoryEntry {
+public:
+    string name;
+    string owner;
+    string phone;
+    string address;
+    string activity;
+
+    DirectoryEntry() {}
+    DirectoryEntry(string n, string o, string p, string a, string act) {
+        name = n;
+        owner = o;
+        phone = p;
+        address = a;
+        activity = act;
+    }
+
+    void print() {
+        cout << "Company: " << name << endl;
+        cout << "Owner  : " << owner << endl;
+        cout << "Phone  : " << phone << endl;
+        cout << "Address: " << address << endl;
+        cout << "Activity: " << activity << endl;
+    }
+};
